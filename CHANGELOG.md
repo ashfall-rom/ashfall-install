@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v1.0.0 - 2026-12-03
+
+ROM build `b273263` (`20261202-213641-ashfall_gsi_arm64-release-user-b27326346d80`, LineageOS 24 GSI, Android 17).
+First signed `user` release (`release-keys`, SELinux enforcing, root/debugging off by default). The installer always erases userdata + metadata, so back up before updating.
+
+- **Action button remapping & launcher switcher:** remap short-press and long-press actions for Home and Back (`ControllerActivity` / `ashfall-rp5-input`), with Home long-press defaulting to the AshFall launcher switcher dialog.
+- **Device haptics strength:** global vibrator strength slider (`0%–100%` in `5%` steps, default `60%`) with live feedback preview.
+- **Fine media volume control:** expanded media volume scale to 30 steps.
+- **Power & Fan preset UI:** unified preset overview cards, icons, section headers, and editable power/fan curves with core-pinning and bus-boost toggles.
+- **Power, idle drain & stability:** Kona `qcom_lpm` deep-sleep fixes, panel-off daemon throttling, Match screen hue bar/gamma polish, and external USB/BT pointer pass-through fixes.
+- **AshFall branding & debloat:** Ember accent and AshFall branding across setup/About/device identity; phone, camera, and non-handheld packages removed.
+
 - **The installer always wipes userdata + metadata.** A no-wipe install from
   stock keeps foreign `/data` and breaks AshFall features (display rotation,
   zram ownership, settings). `--wipe` is still accepted as a no-op; the plan,
