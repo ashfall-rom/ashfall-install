@@ -45,6 +45,7 @@ One process again — never two `fastboot` invocations for these writes.
 
 ```bash
 ./restore-stock.sh                 # stock .31, wipe, stay on stock
+./restore-stock.sh --189           # retail stock 1.0.0.189 (via .31 + /sdcard/update.zip Local update)
 ./restore-stock.sh --then-install  # stock .31, then reinstall AshFall
 ```
 
