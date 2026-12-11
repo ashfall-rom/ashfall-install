@@ -17,9 +17,10 @@ cd ashfall-install
 
 The installer checks your device, downloads the pinned release, **verifies every
 checksum**, asks once, flashes, reboots twice and waits until AshFall boots.
-It never flashes anything outside `system_<slot>`, `vendor_boot` and `vbmeta`,
-and it **always erases userdata + metadata**. Back up first: there is no
-no-wipe path.
+It never flashes anything outside `system_<slot>`, `vendor_boot_<slot>`,
+`vbmeta_<slot>`, and (if mismatched or `--flash-kernel`) the stock `.31`
+`boot_<slot>`, and it **always erases userdata + metadata**. Back up first:
+there is no no-wipe path.
 
 > **Alpha, and a private release repo.** The release contains the stock
 > Retroid/Qualcomm `vendor_boot` payload. Do not redistribute the release
@@ -78,6 +79,7 @@ Useful options:
 | flag | effect |
 |---|---|
 | `--no-oc` | keep the stock `vendor_boot` (no GPU overclock steps at all) |
+| `--flash-kernel` | always flash the stock `.31` `boot_<slot>` kernel (also auto-flashed if the device's `uname -r` differs from `.31`) |
 | `--wipe` | accepted for compatibility; the installer always erases userdata + metadata |
 | `--release TAG` | install another version pinned in `releases/` (rollback) |
 | `--serial X` | pick a device when several are attached |
@@ -97,14 +99,15 @@ refuses to run beside another `fastboot` client. Do not unplug.
 | partition | content | why |
 |---|---|---|
 | `system_<slot>` | AshFall system image (GSI, ext4) | the ROM |
-| `vendor_boot` | stock image + the Adreno 650 power table | makes 850/940/1000 MHz selectable; `--no-oc` skips it |
-| `vbmeta` | stock vbmeta, flashed with verity + verification disabled | required to boot a GSI |
+| `boot_<slot>` | stock `.31` boot image (`lun4_boot_a.bin`) | flashed automatically if `uname -r` mismatches `.31` (or with `--flash-kernel`) |
+| `vendor_boot_<slot>` | stock image + the Adreno 650 power table | makes 850/940/1000 MHz selectable; `--no-oc` skips it |
+| `vbmeta_<slot>` | stock vbmeta, flashed with verity + verification disabled | required to boot a GSI |
 
-Nothing else is touched — not `boot`, `vendor`, `odm`, `product`,
+Nothing else is touched — not `vendor`, `odm`, `product`,
 `system_ext`, `userdata` (always erased), and never any partition on the
-NEVER-flash list. Both `vendor_boot` and `vbmeta` are written in **one fastboot
-process**, because the RP5 bootloader wedges when a second one opens between
-transfers.
+NEVER-flash list. `vbmeta_<slot>`, optional `boot_<slot>` and
+`vendor_boot_<slot>` are written in **one fastboot process**, because the RP5
+bootloader wedges when a second one opens between transfers.
 
 ## Back to stock
 
@@ -114,9 +117,18 @@ download, ~13 GB temp disk, `super` + boot chain in one fastboot process,
 
 ```bash
 ./restore-stock.sh                 # restore stock .31 and stay there
+./restore-stock.sh --189           # roll back to retail stock 1.0.0.189 (via .31 + Local FOTA)
 ./restore-stock.sh --then-install  # restore, then wait until you re-enable
                                    # USB debugging and install AshFall again
 ```
+
+With `--189` (or `./install.sh --stock-189`), the installer ensures clean stock
+`.31` is installed first (so the Retroid Pocket FOTA updater is present), then
+downloads and SHA-256 verifies the signed `1.0.0.168-full-1.0.0.189.zip` full
+OTA (2.3 GiB), pushes it to `/sdcard/update.zip`, and opens Retroid Pocket FOTA
+so you can apply it with **⋮ → Local update → `update.zip`**. Note that `1.0.0.189`
+cannot run AshFall and may advance anti-rollback counters so downgrading back
+to `.31`/`.34` is refused without EDL/QFIL.
 
 With `--then-install` the script stops after the stock flash, prints the
 Developer-options steps, polls until adb is authorised again and then continues
